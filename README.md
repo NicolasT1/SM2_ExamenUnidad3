@@ -31,3 +31,5 @@ App Flutter **Pondera**: calcula promedios ponderados de cursos, ciclos y unidad
 - `.gitignore` (excluye `build/`, `.dart_tool/`, `.gradle/`)
 - Archivos de `lib/` y `test/` corregidos por formato/análisis (completar con la tabla del Ítem 2)
 - `lib/services/calculadora_promedio.dart` (modificado temporalmente en `fix/prueba-rota` y restaurado)
+
+Verificaci�n en vivo con el docente.
