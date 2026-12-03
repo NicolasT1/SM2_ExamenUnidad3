@@ -1,0 +1,55 @@
+name: Quality Check
+
+# Se dispara en cada push a main y en cada pull request dirigido a main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Un push nuevo a la misma rama cancela la ejecucion anterior que siga en curso.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-check:
+    name: Quality Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Descargar el codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar Flutter (misma version del proyecto)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.5'
+          cache: false
+
+      - name: Mostrar version de Flutter
+        run: flutter --version
+
+      - name: Descargar dependencias
+        run: flutter pub get
+
+      - name: Verificar formato
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analisis estatico (infos y warnings como error)
+        run: flutter analyze --fatal-infos --fatal-warnings
+
+      - name: Ejecutar pruebas unitarias
+        run: |
+          mkdir -p reports
+          flutter test --reporter expanded --file-reporter json:reports/test-report.json
+
+      - name: Publicar reporte de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: reports/
+          if-no-files-found: warn
